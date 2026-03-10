@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle de Despesas</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#4facfe,#00f2fe);
+    margin:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.container{
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    width:90%;
+    max-width:420px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    background:#4facfe;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#2d8cf0;
+}
+
+.lista{
+    margin-top:20px;
+}
+
+.conta{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:8px;
+    border-bottom:1px solid #eee;
+}
+
+.valor{
+    margin-right:10px;
+}
+
+.lixeira{
+    cursor:pointer;
+    color:red;
+    font-size:18px;
+}
+
+.resumo{
+    margin-top:20px;
+    padding-top:10px;
+    border-top:2px solid #eee;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>💰 Despesas</h1>
+
+<input type="number" id="salario" placeholder="Digite seu salário">
+
+<input type="text" id="nomeConta" placeholder="Nome da conta (ex: Aluguel)">
+<input type="number" id="valorConta" placeholder="Valor da conta">
+
+<button onclick="adicionarConta()">Adicionar Conta</button>
+
+<div class="lista" id="listaContas"></div>
+
+<div class="resumo">
+<p>📄 Número de contas: <span id="numContas">0</span></p>
+<p>💸 Total das contas: R$ <span id="totalContas">0</span></p>
+<p>💰 Valor restante: R$ <span id="restante">0</span></p>
+</div>
+
+</div>
+
+<script>
+
+let contas = []
+
+function atualizarResumo(){
+
+let salario = Number(document.getElementById("salario").value) || 0
+
+let total = contas.reduce((soma,c)=> soma + c.valor,0)
+
+let restante = salario - total
+
+document.getElementById("numContas").innerText = contas.length
+document.getElementById("totalContas").innerText = total.toFixed(2)
+document.getElementById("restante").innerText = restante.toFixed(2)
+
+}
+
+function adicionarConta(){
+
+let nome = document.getElementById("nomeConta").value
+let valor = Number(document.getElementById("valorConta").value)
+
+if(nome === "" || valor <= 0){
+alert("Preencha corretamente")
+return
+}
+
+let conta = {nome,valor}
+
+contas.push(conta)
+
+renderizar()
+
+document.getElementById("nomeConta").value=""
+document.getElementById("valorConta").value=""
+
+}
+
+function removerConta(index){
+
+contas.splice(index,1)
+
+renderizar()
+
+}
+
+function renderizar(){
+
+let lista = document.getElementById("listaContas")
+
+lista.innerHTML=""
+
+contas.forEach((c,i)=>{
+
+let div = document.createElement("div")
+div.className="conta"
+
+div.innerHTML=`
+<span>${c.nome}</span>
+
+<div>
+<span class="valor">R$ ${c.valor}</span>
+<span class="lixeira" onclick="removerConta(${i})">🗑️</span>
+</div>
+`
+
+lista.appendChild(div)
+
+})
+
+atualizarResumo()
+
+}
+
+</script>
+
+</body>
+</html>
